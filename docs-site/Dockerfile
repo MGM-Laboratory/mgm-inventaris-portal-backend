@@ -22,7 +22,7 @@ COPY docs-site/finish-page.mjs ./
 RUN npm run build
 
 # The server is the same Go image as the one of the API image, so the two have one Go version to keep current.
-FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:eb61c3873c97416fff0116553fff65d67a3549f72e11d9758849a689cdd8b523 AS server
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS server
 
 # The Go version of go.mod has to be the one in this image. With local, a build on an older image fails and never downloads a toolchain.
 ENV GOTOOLCHAIN=local
@@ -43,7 +43,7 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     go build -trimpath -buildvcs=false -ldflags="-s -w -buildid= -X main.version=${VERSION}" -o /out/docs-server ./cmd/docs-server
 
 # The runtime image has no shell, no package manager and nothing else than the server and the files of the site.
-FROM gcr.io/distroless/static-debian13:nonroot@sha256:e2e927ec666bae08560abb3c55d0659eceabb657f56b6782ab500a9fc7f555e3
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 
 ARG VERSION=dev
 ARG REVISION=unknown
